@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: system-ui, sans-serif; line-height: 1.5; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background: #f5f5f5; }
+    </style>
+</head>
+<body>
+    <h1>Invoice - Purchase #{{ purchase.id }}</h1>
+    <p>Thank you for your purchase!</p>
+    <p><strong>Customer:</strong> {{ purchase.customer_email }}</p>
+    <p><strong>Date:</strong> {{ purchase.created_at|date:"Y-m-d H:i" }}</p>
+
+    <h2>Items</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Qty</th>
+                <th>Unit Price</th>
+                <th>Tax %</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in purchase.items.all %}
+            <tr>
+                <td>{{ item.product.name }} ({{ item.product.product_id }})</td>
+                <td>{{ item.quantity }}</td>
+                <td>₹{{ item.unit_price }}</td>
+                <td>{{ item.tax_percentage }}%</td>
+                <td>₹{{ item.line_total }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <p><strong>Subtotal:</strong> ₹{{ purchase.subtotal }}</p>
+    <p><strong>Total Tax:</strong> ₹{{ purchase.total_tax }}</p>
+    <p><strong>Total Amount:</strong> ₹{{ purchase.total_amount }}</p>
+    <p><strong>Paid Amount:</strong> ₹{{ purchase.paid_amount }}</p>
+    <p><strong>Balance Returned:</strong> ₹{{ purchase.balance_to_return }}</p>
+</body>
+</html>

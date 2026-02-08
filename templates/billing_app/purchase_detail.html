@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Purchase #{{ purchase.id }} - Details{% endblock %}
+
+{% block content %}
+<h1>Purchase #{{ purchase.id }}</h1>
+
+<p><strong>Customer:</strong> {{ purchase.customer_email }}</p>
+<p><strong>Date:</strong> {{ purchase.created_at|date:"Y-m-d H:i" }}</p>
+<p><strong>Paid Amount:</strong> ₹{{ purchase.paid_amount }}</p>
+
+<h2>Items Purchased</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Product ID</th>
+            <th>Product Name</th>
+            <th>Qty</th>
+            <th>Unit Price</th>
+            <th>Tax %</th>
+            <th>Line Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in purchase.items.all %}
+        <tr>
+            <td>{{ item.product.product_id }}</td>
+            <td>{{ item.product.name }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>₹{{ item.unit_price }}</td>
+            <td>{{ item.tax_percentage }}%</td>
+            <td>₹{{ item.line_total }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<p><strong>Total:</strong> ₹{{ purchase.total_amount }}</p>
+
+<p>
+    <a href="{% url 'bill_summary' purchase.id %}" class="btn">View Bill Summary</a>
+    <a href="{% url 'customer_purchases' %}?email={{ purchase.customer_email|urlencode }}" class="btn btn-secondary">Back to Purchases</a>
+</p>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Billing - Create Bill{% endblock %}
+
+{% block content %}
+<h1>Billing</h1>
+
+<form method="post" id="billing-form">
+    {% csrf_token %}
+
+    <div class="form-group">
+        <label for="id_customer_email">Customer Email</label>
+        {{ form.customer_email }}
+        {% if form.customer_email.errors %}<span style="color:red">{{ form.customer_email.errors.0 }}</span>{% endif %}
+    </div>
+
+    <div class="section-title">Products</div>
+    {% if not products %}
+    <p style="color: #856404; background: #fff3cd; padding: 10px; border-radius: 4px;">
+        <strong>No products in database.</strong> <a href="{% url 'product_create' %}">Add products</a> or run: <code>python manage.py seed_data</code> for sample data.
+    </p>
+    {% else %}
+    <p><small>Available: {% for p in products %}{{ p.product_id }}{% if not forloop.last %}, {% endif %}{% endfor %}</small></p>
+    {% endif %}
+    <div id="product-rows">
+        <div class="product-row" data-index="0">
+            <input type="text" name="product_id_0" placeholder="Product ID" required>
+            <input type="number" name="quantity_0" placeholder="Qty" min="1" required>
+            <span class="product-name" id="name_0"></span>
+        </div>
+    </div>
+    <button type="button" id="add-product">Add New</button>
+
+    <div class="separator"></div>
+
+    <div class="section-title">Denominations Received</div>
+    <p>Enter the count of each denomination received from the customer:</p>
+    <div class="denom-grid">
+        {% for denom in denominations %}
+        <div class="denom-item">
+            <label for="denom_{{ denom.id }}">{{ denom.label }}</label>
+            <input type="number" name="denom_{{ denom.id }}" id="denom_{{ denom.id }}" min="0" value="0" style="width: 60px;">
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="separator"></div>
+
+    <div class="form-group">
+        <label for="id_paid_amount">Amount Paid</label>
+        {{ form.paid_amount }}
+        {% if form.paid_amount.errors %}<span style="color:red">{{ form.paid_amount.errors.0 }}</span>{% endif %}
+    </div>
+
+    <button type="submit">Generate Bill</button>
+</form>
+
+<script>
+(function() {
+    let productIndex = 1;
+
+    function addProductRow() {
+        const container = document.getElementById('product-rows');
+        const row = document.createElement('div');
+        row.className = 'product-row';
+        row.dataset.index = productIndex;
+        row.innerHTML = `
+            <input type="text" name="product_id_${productIndex}" placeholder="Product ID">
+            <input type="number" name="quantity_${productIndex}" placeholder="Qty" min="1">
+            <span class="product-name" id="name_${productIndex}"></span>
+        `;
+        container.appendChild(row);
+        attachLookup(row.querySelector(`input[name="product_id_${productIndex}"]`), productIndex);
+        productIndex++;
+    }
+
+    function attachLookup(input, index) {
+        if (!input) return;
+        input.addEventListener('blur', function() {
+            const val = this.value.trim();
+            if (!val) {
+                document.getElementById('name_' + index).textContent = '';
+                return;
+            }
+            fetch(`/api/product-lookup/?product_id=${encodeURIComponent(val)}`)
+                .then(r => r.json())
+                .then(data => {
+                    const span = document.getElementById('name_' + index);
+                    if (data.found) {
+                        span.textContent = data.name + ' (₹' + data.price + ', Stock: ' + data.available_stocks + ')';
+                        span.style.color = '';
+                    } else {
+                        span.textContent = 'Product not found';
+                        span.style.color = 'red';
+                    }
+                });
+        });
+    }
+
+    document.getElementById('add-product').addEventListener('click', addProductRow);
+    attachLookup(document.querySelector('input[name="product_id_0"]'), 0);
+})();
+</script>
+{% endblock %}

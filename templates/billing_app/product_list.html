@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Products{% endblock %}
+
+{% block content %}
+<h1>Products</h1>
+<p>Manage products. These products are used when creating bills on the <a href="{% url 'billing_page' %}">Billing</a> page.</p>
+
+<p><a href="{% url 'product_create' %}" class="btn">Add Product</a></p>
+
+{% if products %}
+<table>
+    <thead>
+        <tr>
+            <th>Product ID</th>
+            <th>Name</th>
+            <th>Price</th>
+            <th>Tax %</th>
+            <th>Stock</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in products %}
+        <tr>
+            <td>{{ p.product_id }}</td>
+            <td>{{ p.name }}</td>
+            <td>₹{{ p.price }}</td>
+            <td>{{ p.tax_percentage }}%</td>
+            <td>{{ p.available_stocks }}</td>
+            <td>
+                <a href="{% url 'product_update' p.pk %}" class="btn btn-secondary">Edit</a>
+                <a href="{% url 'product_delete' p.pk %}" class="btn btn-danger">Delete</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No products yet. <a href="{% url 'product_create' %}">Add your first product</a>.</p>
+{% endif %}
+{% endblock %}

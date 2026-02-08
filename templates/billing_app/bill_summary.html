@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Bill Summary - Purchase #{{ purchase.id }}{% endblock %}
+
+{% block content %}
+<h1>Bill Summary</h1>
+
+<p><strong>Customer:</strong> {{ purchase.customer_email }}</p>
+<p><strong>Date:</strong> {{ purchase.created_at|date:"Y-m-d H:i" }}</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Qty</th>
+            <th>Unit Price</th>
+            <th>Tax %</th>
+            <th>Subtotal</th>
+            <th>Tax</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in purchase.items.all %}
+        <tr>
+            <td>{{ item.product.name }} ({{ item.product.product_id }})</td>
+            <td>{{ item.quantity }}</td>
+            <td>₹{{ item.unit_price }}</td>
+            <td>{{ item.tax_percentage }}%</td>
+            <td>₹{{ item.line_subtotal }}</td>
+            <td>₹{{ item.tax_amount }}</td>
+            <td>₹{{ item.line_total }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<p><strong>Subtotal:</strong> ₹{{ purchase.subtotal }}</p>
+<p><strong>Total Tax:</strong> ₹{{ purchase.total_tax }}</p>
+<p><strong>Total Amount:</strong> ₹{{ purchase.total_amount }}</p>
+<p><strong>Paid Amount:</strong> ₹{{ purchase.paid_amount }}</p>
+<p><strong>Balance to Return:</strong> ₹{{ purchase.balance_to_return }}</p>
+
+{% if balance_denoms and purchase.balance_to_return > 0 %}
+<div class="separator"></div>
+<h2>Balance to Return (Denominations)</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Denomination</th>
+            <th>Count</th>
+            <th>Amount</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for val, count in balance_denoms %}
+        <tr>
+            <td>₹{{ val }}</td>
+            <td>{{ count }}</td>
+            <td>₹{{ val|floatformat:0 }} × {{ count }} = ₹{% widthratio val 1 count %}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+
+<p><em>Invoice {% if purchase.invoice_sent %}has been sent{% else %}will be sent{% endif %} to {{ purchase.customer_email }} via email.</em></p>
+
+<p>
+    <a href="{% url 'billing_page' %}" class="btn">New Bill</a>
+    <a href="{% url 'customer_purchases' %}?email={{ purchase.customer_email|urlencode }}" class="btn btn-secondary">View Customer Purchases</a>
+</p>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Purchases{% endblock %}
+
+{% block content %}
+<h1>View Previous Purchases</h1>
+
+<form method="get">
+    <div class="form-group">
+        <label for="email">Customer Email</label>
+        <input type="email" name="email" id="email" value="{{ email }}" placeholder="Enter customer email">
+    </div>
+    <button type="submit">Search</button>
+</form>
+
+{% if email %}
+    {% if purchases %}
+    <h2>Purchases for {{ email }}</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Date</th>
+                <th>Paid Amount</th>
+                <th>Invoice Sent</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in purchases %}
+            <tr>
+                <td>{{ p.id }}</td>
+                <td>{{ p.created_at|date:"Y-m-d H:i" }}</td>
+                <td>₹{{ p.paid_amount }}</td>
+                <td>{{ p.invoice_sent|yesno:"Yes,No" }}</td>
+                <td><a href="{% url 'purchase_detail' p.id %}">View Details</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No purchases found for {{ email }}.</p>
+    {% endif %}
+{% else %}
+<p>Enter a customer email to view their purchase history.</p>
+{% endif %}
+{% endblock %}
